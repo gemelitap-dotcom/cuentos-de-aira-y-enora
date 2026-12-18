@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentos"><meta name="theme-color" content="#5b3f8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<title>Los cuentos de Aira y Enora</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%}
+body{font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;background:#2a2238;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:14px}
+#app{position:relative;width:100%;max-width:430px;aspect-ratio:9/16;max-height:96vh;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+#shelf{background:linear-gradient(#5b3f8a,#3a2a5e);overflow-y:auto;padding:22px 18px 28px}
+#shelf h1{color:#fff;text-align:center;font-size:22px;margin:6px 0 20px;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);display:flex;flex-direction:column}
+.card:active{transform:scale(.97)}
+.card .cv{aspect-ratio:3/4;background:#efe7f2;overflow:hidden;position:relative}
+.card .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ti{padding:9px 8px;font-size:13px;font-weight:bold;color:#55407a;text-align:center;line-height:1.3;min-height:48px;display:flex;align-items:center;justify-content:center}
+.badge{position:absolute;top:7px;left:7px;background:#d8562f;color:#fff;font-size:12px;font-weight:bold;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.page{position:absolute;inset:0;display:none;flex-direction:column}
+.page.on{display:flex}
+.pic{flex:1;min-height:0;background:#f3eee6;position:relative;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.page.full .pic{position:absolute;inset:0;z-index:0}
+.cover-ov{position:absolute;left:20px;right:20px;bottom:24px;padding:14px 16px;background:#fff7ea;border:2px solid #e9c987;border-radius:14px;text-align:center;font-size:24px;font-weight:bold;color:#55407a;letter-spacing:.5px;line-height:1.4;box-shadow:0 5px 16px rgba(0,0,0,.35)}
+.cover-ov.top{top:18px;bottom:auto}
+.cover-ov .m{color:#d8562f}
+.cap{flex:0 0 auto;background:#fff7ea;border-top:3px solid #f2d9a6;padding:14px 18px 14px;text-align:center}
+.page.full .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;border-top:none;background:linear-gradient(rgba(255,247,234,0),rgba(255,247,234,.97) 55%);padding-top:46px}
+.page.full.txttop .cap{top:0;bottom:auto;background:linear-gradient(rgba(255,247,234,.97) 45%,rgba(255,247,234,0));padding-top:14px;padding-bottom:46px}
+.cap .txt{font-size:20px;line-height:1.7;color:#55407a;font-weight:bold;letter-spacing:.3px}
+.w{display:inline-block;padding:0 3px;border-radius:7px;transition:background .12s,transform .12s}
+.w .m{color:#d8562f}
+.w.hot{background:#ffd34d;color:#55407a;transform:scale(1.08)}
+.w.hot .m{color:#a3431f}
+.ctrls{display:flex;align-items:center;justify-content:center;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;background:#8a6fc0;color:#fff;font-size:15px;font-weight:bold;padding:10px 20px;border-radius:30px;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.96)}
+.btn.reading{background:#d8562f}
+.nav{position:absolute;top:0;bottom:0;width:26%;z-index:5;cursor:pointer}
+.nav.l{left:0}.nav.r{right:0}
+.arrow{position:absolute;top:40%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:22px;color:#55407a;z-index:6;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.arrow.l{left:10px}.arrow.r{right:10px}
+.home{position:absolute;top:10px;left:10px;z-index:7;background:rgba(255,255,255,.92);border:none;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;gap:5px;justify-content:center;z-index:6;pointer-events:none;flex-wrap:wrap;padding:0 40px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55)}
+.dot.on{background:#fff}
+.load{color:#fff;text-align:center;margin-top:40px;font-size:15px}
+</style></head>
+<body>
+<div id="app">
+  <div id="shelf" class="view on"><h1>Los cuentos de Aira y Enora</h1><div class="grid" id="grid"></div><div class="load" id="load">Cargando…</div></div>
+  <div id="book" class="view"></div>
+</div>
+<script>
+const BOOKS='<svg viewBox="0 0 24 24" width="26" height="26" fill="none"><rect x="3" y="7" width="4" height="13" rx="1" fill="#e8734d"/><rect x="8" y="5" width="4" height="15" rx="1" fill="#5aa9c4"/><rect x="13" y="8" width="4" height="12" rx="1" fill="#e4b84a"/><path d="M20 6l-2.2 1 1.6 4 2.2-1z" fill="#8a6fc0"/></svg>';
+const PLAY='&#9658; Leer conmigo', STOP='&#9632; Parar';
+const synth=window.speechSynthesis;let esVoice=null;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices();esVoice=vs.find(v=>/es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null;}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+function words(t){return t.toUpperCase().split(' ').map(w=>'<span class="w">'+w.replace(/M/g,'<span class="m">M</span>')+'</span>').join(' ');}
+const grid=document.getElementById('grid'),shelf=document.getElementById('shelf'),book=document.getElementById('book');
+let STORIES=[],cur=0,pageEls=[],timers=[],fbTimer=null,reading=false,curStory=null,audioEl=null;
+function path(sid,f){return 'stories/'+sid+'/'+f;}
+fetch('stories/stories.json').then(r=>r.json()).then(data=>{
+  STORIES=data.stories;document.getElementById('load').style.display='none';
+  STORIES.forEach(s=>{
+    const c=document.createElement('div');c.className='card';
+    const cov=path(s.id,s.pages[0].img);
+    c.innerHTML='<div class="cv"><img src="'+cov+'">'+(s.letter?'<div class="badge">'+s.letter+'</div>':'')+'</div><div class="ti">'+s.title+'</div>';
+    c.onclick=()=>openBook(s);grid.appendChild(c);
+  });
+}).catch(()=>{document.getElementById('load').textContent='No se pudo cargar. Comprueba la conexión.';});
+function setBtn(){const b=pageEls[cur]&&pageEls[cur].querySelector('.btn');if(!b)return;b.innerHTML=reading?STOP:PLAY;b.classList.toggle('reading',reading);}
+function clearHot(){document.querySelectorAll('.w.hot').forEach(w=>w.classList.remove('hot'));}
+function stopRead(){timers.forEach(clearTimeout);timers=[];if(fbTimer){clearTimeout(fbTimer);fbTimer=null;}if(audioEl){audioEl.pause();audioEl=null;}if(synth)synth.cancel();reading=false;clearHot();setBtn();}
+function wordStarts(s){const a=[];let i=0;s.split(' ').forEach(w=>{a.push(i);i+=w.length+1;});return a;}
+function timed(ws,start){let t=0;for(let i=start;i<ws.length;i++){const w=ws[i],len=w.textContent.length,dur=380+70*len;timers.push(setTimeout(()=>{clearHot();w.classList.add('hot');},t));t+=dur;}timers.push(setTimeout(stopRead,t+500));}
+function readAudio(start){
+  const ws=[...pageEls[cur].querySelectorAll('.w')],p=curStory.pages[cur];
+  timers.forEach(clearTimeout);timers=[];clearHot();reading=true;setBtn();
+  if(audioEl)audioEl.pause();audioEl=new Audio(path(curStory.id,p.audio));
+  const wgt=ws.map(w=>w.textContent.length+1),tot=wgt.reduce((a,b)=>a+b,0)||1;
+  const sched=()=>{let dur=audioEl.duration;if(!isFinite(dur)||dur<=0)dur=ws.length*0.5;let acc=0;const st=wgt.map(w=>{const s=acc;acc+=w;return s/tot*dur;});const off=st[start]||0;try{audioEl.currentTime=off;}catch(e){}for(let i=start;i<ws.length;i++){timers.push(setTimeout(()=>{clearHot();if(ws[i])ws[i].classList.add('hot');},Math.max(0,(st[i]-off)*1000)));}audioEl.play().catch(()=>{});};
+  if(audioEl.readyState>=1)sched();else audioEl.addEventListener('loadedmetadata',sched,{once:true});
+  audioEl.onended=()=>{if(reading)stopRead();};audioEl.load();
+}
+function readTTS(start){
+  const ws=[...pageEls[cur].querySelectorAll('.w')];if(!ws.length)return;
+  const full=curStory.pages[cur].text,sub=start>0?full.split(' ').slice(start).join(' '):full;
+  timers.forEach(clearTimeout);timers=[];if(fbTimer){clearTimeout(fbTimer);fbTimer=null;}clearHot();reading=true;setBtn();
+  if(synth&&'SpeechSynthesisUtterance' in window){
+    synth.cancel();const u=new SpeechSynthesisUtterance(sub);u.lang='es-ES';u.rate=.8;u.pitch=1.05;if(esVoice)u.voice=esVoice;
+    const st=wordStarts(sub);let seen=false,last=-1;
+    u.onboundary=e=>{if(e.name&&e.name!=='word')return;seen=true;if(fbTimer){clearTimeout(fbTimer);fbTimer=null;}let idx=0;for(let k=0;k<st.length;k++){if(e.charIndex>=st[k])idx=k;}if(idx<=last)return;last=idx;clearHot();if(ws[start+idx])ws[start+idx].classList.add('hot');};
+    u.onend=()=>{if(reading)stopRead();};synth.speak(u);
+    fbTimer=setTimeout(()=>{if(!seen&&reading){u.onboundary=null;timed(ws,start);}fbTimer=null;},900);
+  }else timed(ws,start);
+}
+function readFrom(start){const p=curStory.pages[cur];if(p.audio)readAudio(start);else readTTS(start);}
+function openBook(s){
+  curStory=s;book.innerHTML='';pageEls=[];
+  s.pages.forEach(p=>{
+    const d=document.createElement('div');d.className='page full'+(p.txttop?' txttop':'');
+    let pic='<img src="'+path(s.id,p.img)+'" alt="">';
+    if(p.cover)pic+='<div class="cover-ov'+(p.covtop?' top':'')+'">'+words(p.title)+'</div>';
+    let cap=p.cover?'<div class="cap"><div class="ctrls"><button class="btn">'+PLAY+'</button></div></div>':'<div class="cap"><div class="txt">'+words(p.text)+'</div><div class="ctrls"><button class="btn">'+PLAY+'</button></div></div>';
+    d.innerHTML='<div class="pic">'+pic+'</div>'+cap;book.appendChild(d);pageEls.push(d);
+  });
+  book.insertAdjacentHTML('beforeend','<div class="nav l"></div><div class="nav r"></div><div class="arrow l">&#8249;</div><div class="arrow r">&#8250;</div><button class="home" aria-label="Volver">'+BOOKS+'</button><div class="dots"></div>');
+  const dots=book.querySelector('.dots');s.pages.forEach(()=>{const e=document.createElement('div');e.className='dot';dots.appendChild(e);});
+  book.querySelector('.nav.l').onclick=()=>go(cur-1);
+  book.querySelector('.nav.r').onclick=()=>go(cur+1);
+  book.querySelector('.home').onclick=()=>{stopRead();book.classList.remove('on');shelf.classList.add('on');};
+  book.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b){reading?stopRead():readFrom(0);return;}const w=e.target.closest('.w');if(w){const ws=[...pageEls[cur].querySelectorAll('.w')];readFrom(ws.indexOf(w));}});
+  let sx=0;book.ontouchstart=e=>sx=e.touches[0].clientX;book.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>45)go(dx<0?cur+1:cur-1);};
+  cur=0;shelf.classList.remove('on');book.classList.add('on');paint();
+}
+function go(n){if(n<0||n>=pageEls.length)return;stopRead();cur=n;paint();}
+function paint(){pageEls.forEach((p,i)=>p.classList.toggle('on',i===cur));[...book.querySelectorAll('.dot')].forEach((d,i)=>d.classList.toggle('on',i===cur));book.querySelector('.arrow.l').style.display=cur===0?'none':'flex';book.querySelector('.arrow.r').style.display=cur===pageEls.length-1?'none':'flex';setBtn();}
+document.addEventListener('keydown',e=>{if(!book.classList.contains('on'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script></body></html>
